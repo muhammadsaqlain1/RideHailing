@@ -1,4 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
+
+import '../../../core/network/error_mapper.dart';
 
 import '../domain/auth_session.dart';
 
@@ -20,4 +23,21 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
       name: name.isEmpty ? 'Rider' : name,
     );
   }
+}
+
+/// Real login against `POST /api/auth/login` (used when USE_MOCK=false).
+class DioAuthRemoteDataSource implements AuthRemoteDataSource {
+  const DioAuthRemoteDataSource(this._dio);
+  final Dio _dio;
+
+  @override
+  Future<AuthSession> login(String name) => guardApi(() async {
+        final r = await _dio.post<dynamic>('/api/auth/login', data: {'name': name});
+        final json = asJsonMap(r);
+        return AuthSession(
+          token: json['token'] as String,
+          userId: json['user_id'] as String,
+          name: (json['name'] as String?) ?? name,
+        );
+      });
 }

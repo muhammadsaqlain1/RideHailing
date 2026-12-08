@@ -1,7 +1,7 @@
 import '../../../core/network/error_mapper.dart';
 import '../../../core/utils/geo.dart';
 import '../../ride/data/models/ride_models.dart';
-import '../../ride/domain/driver.dart';
+import '../domain/nearby_driver.dart';
 import '../../ride/domain/ride.dart';
 import '../domain/booking_repository.dart';
 import '../domain/fare_estimate.dart';
@@ -47,11 +47,14 @@ class BookingRepositoryImpl implements BookingRepository {
       });
 
   @override
-  Future<List<Driver>> nearbyDrivers(LatLng around,
+  Future<List<NearbyDriver>> nearbyDrivers(LatLng around,
           {RideCategory? category}) =>
       guardApi(() async {
         final dto = await _remote.nearbyDrivers(
             lat: around.lat, lng: around.lng, category: category?.wire);
-        return dto.drivers.map((d) => d.toEntity()).toList();
+        return [
+          for (final d in dto.drivers)
+            if (d.location != null) NearbyDriver(d.toEntity(), d.location!.toEntity()),
+        ];
       });
 }

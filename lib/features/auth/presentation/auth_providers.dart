@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/network/network_providers.dart';
 import '../../../core/providers.dart';
 import '../data/auth_remote_data_source.dart';
 import '../data/auth_repository_impl.dart';
@@ -9,8 +10,10 @@ import '../domain/auth_repository.dart';
 import '../domain/auth_session.dart';
 import '../domain/usecases/auth_usecases.dart';
 
-final authRemoteProvider =
-    Provider<AuthRemoteDataSource>((_) => const MockAuthRemoteDataSource());
+final authRemoteProvider = Provider<AuthRemoteDataSource>((ref) =>
+    ref.watch(envProvider).useMock
+        ? const MockAuthRemoteDataSource()
+        : DioAuthRemoteDataSource(ref.watch(dioProvider)));
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) =>
     AuthRepositoryImpl(

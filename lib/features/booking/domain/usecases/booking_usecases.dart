@@ -1,5 +1,5 @@
 import '../../../../core/utils/geo.dart';
-import '../../../ride/domain/driver.dart';
+import '../nearby_driver.dart';
 import '../../../ride/domain/ride.dart';
 import '../booking_repository.dart';
 import '../fare_estimate.dart';
@@ -33,6 +33,6 @@ class CreateRideUseCase {
 class GetNearbyDriversUseCase {
   const GetNearbyDriversUseCase(this._repo);
   final BookingRepository _repo;
-  Future<List<Driver>> call(LatLng around, {RideCategory? category}) =>
+  Future<List<NearbyDriver>> call(LatLng around, {RideCategory? category}) =>
       _repo.nearbyDrivers(around, category: category);
 }

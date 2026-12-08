@@ -23,6 +23,7 @@ void main() {
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hello, Demo Rider'), findsOneWidget);
+    expect(find.textContaining('Hi Demo Rider'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // let the mock nearby-drivers call finish
   });
 }

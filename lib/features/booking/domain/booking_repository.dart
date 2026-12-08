@@ -1,5 +1,5 @@
 import '../../../core/utils/geo.dart';
-import '../../ride/domain/driver.dart';
+import 'nearby_driver.dart';
 import '../../ride/domain/ride.dart';
 import 'fare_estimate.dart';
 import 'place.dart';
@@ -21,5 +21,5 @@ abstract interface class BookingRepository {
     required String idempotencyKey,
   });
 
-  Future<List<Driver>> nearbyDrivers(LatLng around, {RideCategory? category});
+  Future<List<NearbyDriver>> nearbyDrivers(LatLng around, {RideCategory? category});
 }
