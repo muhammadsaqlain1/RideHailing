@@ -39,6 +39,7 @@ void main() {
     final container = ProviderContainer(overrides: [
       bookingRepositoryProvider.overrideWithValue(repo),
       idempotencyKeyGeneratorProvider.overrideWithValue(() => 'k1'),
+      rideCreatedHandlerProvider.overrideWithValue((_) {}),
     ]);
     addTearDown(container.dispose);
     container.read(bookingProvider.notifier).setDestination(kDestination);

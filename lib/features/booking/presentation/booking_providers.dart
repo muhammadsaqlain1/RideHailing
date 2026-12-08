@@ -8,6 +8,7 @@ import '../../ride/domain/ride.dart';
 import '../domain/nearby_driver.dart';
 import '../domain/place.dart';
 import '../domain/ride_category.dart';
+import '../../ride/presentation/ride_providers.dart';
 import 'booking_di.dart';
 import 'booking_state.dart';
 
@@ -17,8 +18,8 @@ final idempotencyKeyGeneratorProvider =
 
 /// Called after a ride is successfully created (wired to the active-ride
 /// notifier in the ride feature).
-final rideCreatedHandlerProvider =
-    Provider<void Function(Ride ride)>((_) => (_) {});
+final rideCreatedHandlerProvider = Provider<void Function(Ride ride)>(
+    (ref) => (ride) => ref.read(activeRideProvider.notifier).start(ride));
 
 /// Owns the booking draft (pickup, destination, category) and the guarded
 /// submission of the ride request.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/ride/presentation/ride_flow_listener.dart';
 
 class RideApp extends ConsumerWidget {
   const RideApp({super.key});
@@ -13,7 +14,10 @@ class RideApp extends ConsumerWidget {
       title: 'RideNow',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      scaffoldMessengerKey: rootMessengerKey,
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) =>
+          RideFlowListener(child: child ?? const SizedBox.shrink()),
     );
   }
 }

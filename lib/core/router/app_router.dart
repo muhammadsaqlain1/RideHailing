@@ -9,6 +9,11 @@ import '../../features/booking/presentation/screens/category_screen.dart';
 import '../../features/booking/presentation/screens/confirm_screen.dart';
 import '../../features/booking/presentation/screens/home_screen.dart';
 import '../../features/booking/presentation/screens/location_picker_screen.dart';
+import '../../features/ride/presentation/screens/driver_assigned_screen.dart';
+import '../../features/ride/presentation/screens/driver_cancelled_screen.dart';
+import '../../features/ride/presentation/screens/searching_screen.dart';
+import '../../features/ride/presentation/screens/summary_screen.dart';
+import '../../features/ride/presentation/screens/tracking_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -19,6 +24,11 @@ abstract final class Routes {
   static const locations = '/locations';
   static const categories = '/categories';
   static const confirm = '/confirm';
+  static const searching = '/ride/searching';
+  static const assigned = '/ride/assigned';
+  static const tracking = '/ride/tracking';
+  static const summary = '/ride/summary';
+  static const driverCancelled = '/ride/driver-cancelled';
 }
 
 /// Router with auth-driven redirects. Feature routes are added per phase.
@@ -57,6 +67,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: Routes.categories, builder: (_, _) => const CategoryScreen()),
       GoRoute(path: Routes.confirm, builder: (_, _) => const ConfirmScreen()),
+      GoRoute(path: Routes.searching, builder: (_, _) => const SearchingScreen()),
+      GoRoute(
+          path: Routes.assigned, builder: (_, _) => const DriverAssignedScreen()),
+      GoRoute(path: Routes.tracking, builder: (_, _) => const TrackingScreen()),
+      GoRoute(path: Routes.summary, builder: (_, _) => const SummaryScreen()),
+      GoRoute(
+          path: Routes.driverCancelled,
+          builder: (_, _) => const DriverCancelledScreen()),
     ],
   );
   ref.onDispose(router.dispose);
