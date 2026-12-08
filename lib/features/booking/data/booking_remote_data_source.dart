@@ -12,8 +12,12 @@ class BookingRemoteDataSource {
   /// POST /api/rides/estimate
   Future<EstimateResponseDto> estimate(EstimateRequestDto request) =>
       guardApi(() async {
-        final r = await _dio.post<dynamic>('/api/rides/estimate',
-            data: request.toJson());
+        final r = await _dio.post<dynamic>(
+          '/api/rides/estimate',
+          data: request.toJson(),
+          // Pure calculation: safe to retry on transient errors.
+          options: Options(extra: {safeToRetryKey: true}),
+        );
         return EstimateResponseDto.fromJson(asJsonMap(r));
       });
 

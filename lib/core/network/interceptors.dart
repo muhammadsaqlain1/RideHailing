@@ -9,6 +9,10 @@ import 'error_mapper.dart';
 const idempotencyHeader = 'Idempotency-Key';
 const _retryDisabledKey = 'retry_disabled';
 
+/// Set in `Options.extra` for POSTs that are read-only (e.g. fare estimate), so
+/// they may be retried even without an Idempotency-Key.
+const safeToRetryKey = 'safe_to_retry';
+
 /// Adds `Authorization: Bearer <token>` to every request.
 class AuthInterceptor extends Interceptor {
   AuthInterceptor(this._tokens);
@@ -72,7 +76,9 @@ class RetryInterceptor extends Interceptor {
   }
 
   bool _isSafeToRetry(RequestOptions o) =>
-      o.method.toUpperCase() == 'GET' || o.headers.containsKey(idempotencyHeader);
+      o.method.toUpperCase() == 'GET' ||
+      o.extra[safeToRetryKey] == true ||
+      o.headers.containsKey(idempotencyHeader);
 
   bool _isTransient(DioException e) {
     switch (e.type) {

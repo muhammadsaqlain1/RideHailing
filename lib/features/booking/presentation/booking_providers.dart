@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/errors/failures.dart';
 import '../../../core/utils/logger.dart';
+import '../../../services/connectivity_service.dart';
 import '../../../mock/mock_data.dart';
 import '../../ride/domain/ride.dart';
 import '../domain/nearby_driver.dart';
@@ -27,8 +28,23 @@ class BookingNotifier extends Notifier<BookingState> {
   int _estimateRequestId = 0;
 
   @override
-  BookingState build() =>
-      const BookingState(pickup: MockData.currentLocationPlace);
+  BookingState build() {
+    // Edge case: connection lost mid-booking. When it returns, retry once with
+    // the SAME idempotency key, so the server can never create a second ride.
+    ref.listen(isOnlineProvider, (prev, next) {
+      if (prev?.value == false && next.value == true) _retryAfterReconnect();
+    });
+    return const BookingState(pickup: MockData.currentLocationPlace);
+  }
+
+  void _retryAfterReconnect() {
+    final f = state.submitFailure;
+    if (state.submission == SubmissionStatus.failed &&
+        (f is NetworkFailure || f is TimeoutFailure)) {
+      appLog('back online: retrying booking with same key', name: 'booking');
+      book();
+    }
+  }
 
   // ------------------------------------------------------------- draft
 
@@ -171,7 +187,7 @@ final bookingProvider =
 
 /// Drivers shown on the home map.
 final nearbyDriversProvider =
-    FutureProvider.autoDispose<List<NearbyDriver>>((ref) async {
+    FutureProvider.autoDispose<List<NearbyDriver>>(retry: (_, _) => null, (ref) async {
   final pickup = ref.watch(bookingProvider.select((s) => s.pickup));
   return ref.read(nearbyDriversUseCaseProvider)(pickup.location);
 });

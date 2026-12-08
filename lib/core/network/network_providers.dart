@@ -24,6 +24,10 @@ final mockEngineProvider = Provider<MockRideEngine>((ref) {
 
 /// The single Dio instance. In mock mode its adapter is the fake backend, so
 /// the whole interceptor chain still runs.
+/// Base delay for exponential retry backoff (tests shrink it).
+final retryBaseDelayProvider =
+    Provider<Duration>((_) => const Duration(milliseconds: 400));
+
 final dioProvider = Provider<Dio>((ref) {
   final env = ref.watch(envProvider);
   final dio = createDio(
@@ -32,6 +36,7 @@ final dioProvider = Provider<Dio>((ref) {
     adapter:
         env.useMock ? MockHttpClientAdapter(ref.watch(mockEngineProvider)) : null,
     onUnauthorized: ref.read(onUnauthorizedProvider),
+    retryBaseDelay: ref.watch(retryBaseDelayProvider),
   );
   ref.onDispose(dio.close);
   return dio;

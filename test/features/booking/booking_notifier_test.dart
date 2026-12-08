@@ -14,7 +14,9 @@ import 'package:ride_hailing_app/features/booking/presentation/booking_state.dar
 import 'package:ride_hailing_app/features/ride/domain/ride.dart';
 import 'package:ride_hailing_app/features/ride/domain/ride_status.dart';
 
+import '../../fake_connectivity.dart';
 import '../../fixtures.dart';
+import 'package:ride_hailing_app/services/connectivity_service.dart';
 
 class MockBookingRepository extends Mock implements BookingRepository {}
 
@@ -35,6 +37,7 @@ void main() {
     created.clear();
     container = ProviderContainer(overrides: [
       bookingRepositoryProvider.overrideWithValue(repo),
+      connectivityServiceProvider.overrideWithValue(FakeConnectivity()),
       idempotencyKeyGeneratorProvider.overrideWithValue(() => 'key-${++keyCounter}'),
       rideCreatedHandlerProvider.overrideWithValue(created.add),
     ]);

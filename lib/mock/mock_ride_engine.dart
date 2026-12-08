@@ -73,6 +73,9 @@ class MockRideEngine {
   final FareCalculator calculator;
 
   final Map<String, _MockRide> _rides = {};
+
+  /// Number of rides the "server" has created (lets tests prove no duplicates).
+  int get rideCount => _rides.length;
   final Map<String, String> _idempotency = {};
   final Set<MockWebSocketChannel> _sockets = {};
   int _counter = 0;

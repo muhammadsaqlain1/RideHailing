@@ -170,6 +170,15 @@ void main() {
       expect(a.calls.map((c) => c.headers[idempotencyHeader]), ['key-1', 'key-1']);
     });
 
+    test('POST marked safe_to_retry (read-only estimate) is retried', () async {
+      final a = ScriptedAdapter(
+          (o, i) => i == 0 ? json({}, 502) : json({'ok': 1}));
+      final res = await makeDio(a).post<dynamic>('/api/rides/estimate',
+          options: Options(extra: {safeToRetryKey: true}));
+      expect(res.statusCode, 200);
+      expect(a.calls, hasLength(2));
+    });
+
     test('POST without Idempotency-Key is never retried', () async {
       final a = ScriptedAdapter((o, _) => throw timeout(o));
       await failureOf(() => makeDio(a).post<dynamic>('/api/rides/1/cancel'));

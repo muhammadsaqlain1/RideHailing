@@ -143,9 +143,9 @@ class RideSocketService {
     _sub = null;
     final ch = _channel;
     _channel = null;
-    try {
-      await ch?.sink.close();
-    } catch (_) {}
+    // Do not await: a real close handshake can take seconds and we want to
+    // reconnect immediately.
+    unawaited(ch?.sink.close().catchError((_) {}) ?? Future<void>.value());
   }
 
   Future<void> _teardown() async {
